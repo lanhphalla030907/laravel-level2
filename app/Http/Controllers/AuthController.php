@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Services\AuthService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    public function __construct(protected AuthService $authService) {}  //Constructor Injection
+
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $result = $this->authService->register(
+            $request->validated()
+        );
+        return response()->json([
+            'message' => 'Registration successful',
+            'user' => $result['user'],
+            'token' => $result['token'],
+        ], 201);
+    }
+    public function login(LoginRequest $req):JsonResponse
+    {
+        $result = $this->authService->login(
+            $req->validated()
+        );
+    }
+}
