@@ -1,8 +1,30 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StudentController;
+use Illuminate\Http\Request;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Public routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/students', [StudentController::class, 'store']);
+    Route::get('/students/{id}', [StudentController::class, 'show']);
+    Route::put('/students/{id}', [StudentController::class, 'update']);
+    Route::get('/me', function (Request $request) {
+        return $request->user();
+    });
+
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
+});
+
+Route::get('/students', [StudentController::class, 'index'])->middleware('throttle:60,1');
+
+Route::get('/admin/dashboard', function () {
+    return response()->json([
+        'message' => 'Welcome admin',
+    ]);
+})->middleware(['auth:sanctum', 'can:view-admin-dashboard']);
