@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Nette\Schema\ValidationException;
+use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
@@ -44,7 +44,9 @@ class AuthService
             'token' => $token,
         ];
     }
-    public function logout(User $user):void {
-         $user->currentAccessToken()->delete();
+
+    public function logout(User $user): void
+    {
+        $user->currentAccessToken()?->delete();
     }
 }

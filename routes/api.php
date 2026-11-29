@@ -22,7 +22,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/students', [StudentController::class, 'index'])->middleware('throttle:60,1');
-
+Route::prefix('v1')->group(function () {
+    Route::get('/students', [StudentController::class, 'index'])
+        ->middleware('throttle:60,1');
+});
 Route::get('/admin/dashboard', function () {
     return response()->json([
         'message' => 'Welcome admin',

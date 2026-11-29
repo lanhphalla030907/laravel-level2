@@ -3,15 +3,25 @@
 namespace App\Services;
 
 use App\Exceptions\StudentNotFoundException;
+use App\Jobs\SendStudentNotification;
 use App\Models\Student;
 use App\Models\StudentLog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class StudentService
 {
+
+
+    public function getStudentsCount(): int
+    {
+        return Cache::remember('student_count', 60, function () {
+            return Student::count();
+        });
+    }
     public function create(array $data): Student
     {
-        return DB::transaction(function () use ($data) {
+        $student = DB::transaction(function () use ($data) {
             $student = Student::create($data);
             StudentLog::create([
                 'student_id' => $student->id,
@@ -19,6 +29,9 @@ class StudentService
             ]);
             return $student;
         });
+        Cache::forget('students_count');
+        SendStudentNotification::dispatch($student->id);
+        return $student;
     }
     public function getAll(
         int $perPage = 10,
@@ -63,5 +76,6 @@ class StudentService
         $student = $this->getById($id);
 
         $student->delete();
+        Cache::forget('studetns_count');
     }
 }
