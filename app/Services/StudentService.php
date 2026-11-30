@@ -30,7 +30,7 @@ class StudentService
             return $student;
         });
         Cache::forget('students_count');
-        SendStudentNotification::dispatch($student->id);
+        SendStudentNotification::dispatch($student->id)->afterCommit();
         return $student;
     }
     public function getAll(

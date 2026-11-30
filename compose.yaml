@@ -1,4 +1,12 @@
 services:
+    mailpit:
+        image: 'axllent/mailpit:latest'
+        ports:
+            - '8025:8025'
+            - '1025:1025'
+        networks:
+            - sail
+
     laravel.test:
         build:
             context: './vendor/laravel/sail/runtimes/8.5'
@@ -23,6 +31,7 @@ services:
             - sail
         depends_on:
             - mysql
+
     mysql:
         image: 'mysql:8.4'
         ports:
@@ -48,9 +57,11 @@ services:
                 - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
+
 networks:
     sail:
         driver: bridge
+
 volumes:
     sail-mysql:
         driver: local
