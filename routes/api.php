@@ -27,12 +27,34 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('class-groups', ClassGroupController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy'])
         ->parameters(['class-groups' => 'id']);
-
-    //enrollment
     // enrollments
+    Route::get('/course-offerings/{courseOfferingId}/enrollments', [
+        EnrollmentController::class,
+        'courseOfferingEnrollments',
+    ])->name('course-offerings.enrollments.index');
+    Route::get('/course-offerings/{courseOfferingId}/enrollments/summary', [
+        EnrollmentController::class,
+        'courseOfferingEnrollmentSummary',
+    ])->name('course-offerings.enrollments.summary');
+    Route::get('/students/{studentId}/enrollments/summary', [
+        EnrollmentController::class,
+        'studentEnrollmentSummary',
+    ])->name('students.enrollments.summary');
     Route::apiResource('enrollments', EnrollmentController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy'])
         ->parameters(['enrollments' => 'id']);
+    Route::get('/students/{studentId}/enrollments', [
+        EnrollmentController::class,
+        'studentEnrollments',
+    ])->name('students.enrollments');
+    Route::get('/students/{studentId}/enrollments/{enrollmentId}', [
+        EnrollmentController::class,
+        'studentEnrollment',
+    ])->name('students.enrollments.show');
+    Route::patch('/enrollments/{id}/cancel', [
+        EnrollmentController::class,
+        'cancel',
+    ])->name('enrollments.cancel');
     //course offering
     Route::get('/course-offerings', [CourseOfferingController::class, 'index']);
     Route::post('/course-offerings', [CourseOfferingController::class, 'store']);

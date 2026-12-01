@@ -1,6 +1,7 @@
 <?php
+
 namespace App\Helpers;
-// $ docker compose exec laravel.test php artisan make:class Helpers/ApiResponse
+
 use Illuminate\Http\JsonResponse;
 
 class ApiResponse
@@ -19,11 +20,13 @@ class ApiResponse
 
     public static function error(
         string $message = 'Something went wrong',
+        mixed $data = null,
         int $statusCode = 500
     ): JsonResponse {
         return response()->json([
             'success' => false,
             'message' => $message,
+            'data' => $data,
         ], $statusCode);
     }
 }
